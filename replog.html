@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RepLog</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap');
+
+  :root {
+    --bg: #0f0f13;
+    --surface: #1a1a22;
+    --surface2: #22222e;
+    --border: #2e2e3e;
+    --accent: #e8ff47;
+    --accent2: #7c5cfc;
+    --text: #f0f0f8;
+    --muted: #8888aa;
+    --danger: #ff4f4f;
+    --success: #3ddc84;
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    font-size: 15px;
+  }
+
+  .app-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo { display: flex; align-items: center; gap: 8px; }
+  .logo-icon {
+    width: 32px; height: 32px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .logo-icon svg { width: 20px; height: 20px; }
+  .logo-text {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 22px; font-weight: 800; letter-spacing: 0.5px;
+  }
+  .logo-text span { color: var(--accent); }
+
+  .user-badge {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .bottom-nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: flex;
+    z-index: 100;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .nav-btn {
+    flex: 1;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 10px 4px 8px;
+    background: none; border: none;
+    color: var(--muted);
+    cursor: pointer;
+    gap: 3px; font-size: 10px;
+    font-family: 'Inter', sans-serif;
+    transition: color 0.15s;
+  }
+  .nav-btn.active { color: var(--accent); }
+  .nav-btn svg { width: 22px; height: 22px; }
+
+  .page { display: none; padding: 16px 16px 90px; }
+  .page.active { display: block; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+
+  .card-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 18px; font-weight: 700;
+    letter-spacing: 0.3px;
+    margin-bottom: 12px;
+  }
+
+  .section-header {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px; font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 20px 0 10px;
+  }
+
+  input, select, textarea {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    padding: 10px 12px;
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent2); }
+  input::placeholder { color: var(--muted); }
+
+  .btn {
+    display: inline-flex;
+    align-items: center; justify-content: center;
+    gap: 6px;
+    padding: 11px 18px;
+    border-radius: 8px; border: none;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px; font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: var(--accent); color: #0f0f13; width: 100%; }
+  .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  .btn-danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
+  .btn-sm { padding: 6px 12px; font-size: 13px; }
+
+  .search-wrap { position: relative; margin-bottom: 12px; }
+  .search-wrap svg {
+    position: absolute; left: 11px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted); width: 16px; height: 16px;
+    pointer-events: none;
+  }
+  .search-wrap input { padding-left: 36px; }
+
+  .apparatus-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px; margin-bottom: 8px;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .apparatus-item.selected { border-color: var(--accent2); }
+  .apparatus-name { font-weight: 600; margin-bottom: 4px; }
+  .apparatus-variants { font-size: 13px; color: var(--muted); }
+
+  .variant-item {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px; margin-bottom: 8px;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .variant-item.selected { border-color: var(--accent); background: rgba(232,255,71,0.05); }
+  .variant-name { font-weight: 500; }
+
+  .set-row {
+    display: grid;
+    grid-template-columns: 40px 1fr 1fr 1fr 36px;
+    gap: 8px; align-items: center; margin-bottom: 8px;
+  }
+  .set-num {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 20px; font-weight: 700;
+    color: var(--accent); text-align: center;
+  }
+  .set-row input { text-align: center; }
+
+  .set-header {
+    display: grid;
+    grid-template-columns: 40px 1fr 1fr 1fr 36px;
+    gap: 8px; margin-bottom: 6px;
+    font-size: 11px; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.8px; text-align: center;
+  }
+
+  .del-btn {
+    width: 32px; height: 32px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px; color: var(--muted);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 16px; flex-shrink: 0;
+  }
+
+  .cond-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 10px; margin-bottom: 12px;
+  }
+
+  .field-label {
+    font-size: 12px; color: var(--muted);
+    margin-bottom: 5px;
+    text-transform: uppercase; letter-spacing: 0.7px;
+  }
+
+  .stat-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 10px; margin-bottom: 14px;
+  }
+  .stat-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px; text-align: center;
+  }
+  .stat-val {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 28px; font-weight: 800;
+    color: var(--accent); line-height: 1;
+  }
+  .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  .history-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px; margin-bottom: 10px;
+  }
+  .history-date { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .history-title { font-weight: 600; margin-bottom: 4px; }
+  .history-detail { font-size: 13px; color: var(--muted); }
+
+  .type-pills { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .type-pill {
+    padding: 7px 14px; border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface2); color: var(--muted);
+    cursor: pointer; font-size: 14px; transition: all 0.15s;
+  }
+  .type-pill.active { background: var(--accent2); border-color: var(--accent2); color: #fff; }
+
+  .week-row {
+    display: flex; gap: 6px; margin-bottom: 10px;
+    overflow-x: auto; padding-bottom: 4px;
+  }
+  .day-chip {
+    flex-shrink: 0;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 12px;
+    font-size: 13px; cursor: pointer; transition: all 0.15s;
+  }
+  .day-chip.active-week { background: var(--accent); color: #0f0f13; border-color: var(--accent); }
+
+  .program-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px; margin-bottom: 8px;
+    cursor: pointer; transition: border-color 0.15s;
+  }
+  .program-card:active { border-color: var(--accent2); }
+  .program-week-badge {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px; font-weight: 600; color: var(--accent2);
+  }
+
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 200;
+    display: flex; align-items: flex-end;
+  }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px 20px 0 0;
+    padding: 20px 16px 40px;
+    width: 100%; max-height: 80vh; overflow-y: auto;
+  }
+  .modal-handle {
+    width: 40px; height: 4px;
+    background: var(--border); border-radius: 2px;
+    margin: 0 auto 16px;
+  }
+  .modal-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 22px; font-weight: 700; margin-bottom: 12px;
+  }
+  .tips-text { color: var(--muted); line-height: 1.7; font-size: 14px; }
+
+  .admin-item {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 12px; margin-bottom: 6px;
+  }
+
+  .toast {
+    position: fixed; bottom: 90px; left: 50%;
+    transform: translateX(-50%);
+    background: var(--success); color: #0f0f13;
+    padding: 10px 20px; border-radius: 20px;
+    font-weight: 600; font-size: 14px;
+    z-index: 300; opacity: 0;
+    transition: opacity 0.3s; pointer-events: none; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+
+  .divider { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+
+  .planned-exercise {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px; margin-bottom: 6px;
+  }
+  .px-name { font-weight: 500; font-size: 14px; }
+  .px-detail { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .done-badge {
+    background: var(--success); color: #0f0f13;
+    border-radius: 6px; padding: 3px 8px;
+    font-size: 12px; font-weight: 600;
+  }
+  .pending-badge {
+    background: var(--accent); color: #0f0f13;
+    border-radius: 6px; padding: 3px 8px;
+    font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#0f0f13" stroke-width="2.5" stroke-linecap="round">
+        <path d="M6 4v16M18 4v16M3 8h6M15 8h6M3 16h6M15 16h6"/>
+      </svg>
+    </div>
+    <div class="logo-text">Rep<span>Log</span></div>
+  </div>
+  <div class="user-badge">🧑 Testbruker</div>
+</header>
+
+<!-- LOGG -->
+<div class="page active" id="page-logg">
+  <div class="section-header">Ny økt</div>
+  <div class="card">
+    <div class="card-title">Økttype</div>
+    <div class="type-pills">
+      <div class="type-pill active" id="pill-styrke" onclick="setOktType('styrke')">💪 Styrke</div>
+      <div class="type-pill" id="pill-kondis" onclick="setOktType('kondis')">🏃 Kondisjon</div>
+    </div>
+  </div>
+
+  <div id="styrke-section">
+    <div class="card">
+      <div class="card-title">Velg apparat</div>
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input type="text" id="apparatus-search" placeholder="Søk apparat..." oninput="filterApparatus(this.value)">
+      </div>
+      <div id="apparatus-list"></div>
+    </div>
+    <div class="card" id="variant-section" style="display:none">
+      <div class="card-title" id="selected-apparatus-title">Varianter</div>
+      <div id="variant-list"></div>
+    </div>
+    <div class="card" id="set-section" style="display:none">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <div class="card-title" id="selected-variant-title" style="margin:0"></div>
+        <button class="btn btn-secondary btn-sm" onclick="showTips()">💡 Tips</button>
+      </div>
+      <div class="set-header">
+        <span>Set</span><span>Reps</span><span>Kg</span><span>Hvile</span><span></span>
+      </div>
+      <div id="set-rows"></div>
+      <button class="btn btn-secondary" style="width:100%;margin-top:4px" onclick="addSet()">+ Legg til sett</button>
+      <hr class="divider">
+      <button class="btn btn-primary" onclick="logStyrke()">Logg økt</button>
+    </div>
+  </div>
+
+  <div id="kondis-section" style="display:none">
+    <div class="card">
+      <div class="card-title">Kondisjon</div>
+      <div class="type-pills" id="cond-type-pills">
+        <div class="type-pill active" id="cpill-Løping" onclick="setCondType('Løping')">🏃 Løping</div>
+        <div class="type-pill" id="cpill-Sykling" onclick="setCondType('Sykling')">🚴 Sykling</div>
+        <div class="type-pill" id="cpill-Roing" onclick="setCondType('Roing')">🚣 Roing</div>
+        <div class="type-pill" id="cpill-Gåing" onclick="setCondType('Gåing')">🚶 Gåing</div>
+      </div>
+      <div class="cond-grid">
+        <div><div class="field-label">Varighet (min)</div><input type="number" id="cond-tid" placeholder="30"></div>
+        <div><div class="field-label">Distanse (km)</div><input type="number" id="cond-km" placeholder="5" step="0.1"></div>
+        <div><div class="field-label">Puls snitt</div><input type="number" id="cond-puls" placeholder="145"></div>
+        <div><div class="field-label">Kalorier</div><input type="number" id="cond-kcal" placeholder="300"></div>
+      </div>
+      <div class="field-label">Notat</div>
+      <textarea id="cond-notat" rows="2" placeholder="Hvordan gikk det?"></textarea>
+      <br><br>
+      <button class="btn btn-primary" onclick="logKondis()">Logg økt</button>
+    </div>
+  </div>
+</div>
+
+<!-- DAGBOK -->
+<div class="page" id="page-dagbok">
+  <div class="section-header">Treningsdagbok</div>
+  <div class="stat-grid" id="dagbok-stats">
+    <div class="stat-box"><div class="stat-val">–</div><div class="stat-lbl">Totale økter</div></div>
+    <div class="stat-box"><div class="stat-val">–</div><div class="stat-lbl">Styrkeøkter</div></div>
+    <div class="stat-box"><div class="stat-val">–</div><div class="stat-lbl">Kondisøkter</div></div>
+    <div class="stat-box"><div class="stat-val">–</div><div class="stat-lbl">Totalt km</div></div>
+  </div>
+  <div class="section-header">Siste økter</div>
+  <div id="history-list"><div class="card" style="text-align:center;color:var(--muted);padding:24px">Laster...</div></div>
+</div>
+
+<!-- PROGRAM -->
+<div class="page" id="page-program">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px">
+    <div class="section-header" style="margin:0">Ukesprogrammer</div>
+    <button class="btn btn-secondary btn-sm" onclick="showCreateProgram()">+ Nytt</button>
+  </div>
+  <div id="program-list" style="margin-top:14px"></div>
+  <div id="create-program-view" style="display:none;margin-top:14px">
+    <div class="card">
+      <div class="card-title">Nytt program</div>
+      <div class="field-label">Programnavn</div>
+      <input type="text" id="prog-name" placeholder="F.eks. Styrke 8 uker" style="margin-bottom:10px">
+      <div class="field-label">Antall uker</div>
+      <input type="number" id="prog-uker" value="8" min="1" max="52" style="margin-bottom:14px">
+      <button class="btn btn-primary" onclick="createProgram()">Opprett program</button>
+      <br><br>
+      <button class="btn btn-secondary" style="width:100%" onclick="showProgramList()">Avbryt</button>
+    </div>
+  </div>
+  <div id="program-detail" style="display:none;margin-top:14px">
+    <button class="btn btn-secondary btn-sm" onclick="showProgramList()" style="margin-bottom:12px">← Tilbake</button>
+    <div class="card">
+      <div class="card-title" id="prog-detail-title"></div>
+      <div class="section-header">Velg uke</div>
+      <div class="week-row" id="week-selector"></div>
+      <div class="section-header">Dager</div>
+      <div id="day-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div class="page" id="page-admin">
+  <div class="section-header">Admin</div>
+  <div class="card">
+    <div class="card-title">Legg til apparat</div>
+    <div class="field-label">Apparatnavn</div>
+    <input type="text" id="new-apparatus-name" placeholder="F.eks. Leg press" style="margin-bottom:10px">
+    <button class="btn btn-primary" onclick="addApparatus()">Legg til apparat</button>
+  </div>
+  <div class="card">
+    <div class="card-title">Legg til variant</div>
+    <div class="field-label">Apparat</div>
+    <select id="variant-apparatus-select" style="margin-bottom:10px">
+      <option value="">Velg apparat...</option>
+    </select>
+    <div class="field-label">Variantnavn</div>
+    <input type="text" id="new-variant-name" placeholder="F.eks. Knebøy" style="margin-bottom:10px">
+    <div class="field-label">Tips & råd (valgfritt)</div>
+    <textarea id="new-variant-tips" rows="3" placeholder="Teknikktips for denne øvelsen..." style="margin-bottom:10px"></textarea>
+    <button class="btn btn-primary" onclick="addVariant()">Legg til variant</button>
+  </div>
+  <div class="card">
+    <div class="card-title">Apparater & varianter</div>
+    <div id="admin-apparatus-list"><div style="color:var(--muted);font-size:14px">Laster...</div></div>
+  </div>
+</div>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" id="nav-logg" onclick="showPage('logg')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+    Logg
+  </button>
+  <button class="nav-btn" id="nav-dagbok" onclick="showPage('dagbok')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+    Dagbok
+  </button>
+  <button class="nav-btn" id="nav-program" onclick="showPage('program')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+    Program
+  </button>
+  <button class="nav-btn" id="nav-admin" onclick="showPage('admin')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+    Admin
+  </button>
+</nav>
+
+<div class="modal-overlay" id="tips-modal" style="display:none" onclick="closeTipsOverlay(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="tips-title">Tips</div>
+    <div class="tips-text" id="tips-body"></div>
+    <br>
+    <button class="btn btn-secondary" onclick="closeTipsBtn()" style="width:100%">Lukk</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Firebase compat (global scope, no module needed) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+
+<script>
+// 🔧 BYTT UT MED DIN FIREBASE CONFIG
+const firebaseConfig = {
+  apiKey: "DIN_API_KEY",
+  authDomain: "DIN_AUTH_DOMAIN",
+  projectId: "DIN_PROJECT_ID",
+  storageBucket: "DIN_STORAGE_BUCKET",
+  messagingSenderId: "DIN_SENDER_ID",
+  appId: "DIN_APP_ID"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+// =====================
+// STATE
+// =====================
+var state = {
+  apparatus: [],
+  logs: [],
+  programs: [],
+  selectedApparatus: null,
+  selectedVariant: null,
+  sets: [],
+  oktType: 'styrke',
+  condType: 'Løping',
+  currentProgram: null,
+  currentWeek: 1
+};
+
+// =====================
+// SEED DATA
+// =====================
+var defaultApparatus = [
+  {
+    name: "Smith maskin",
+    variants: [
+      { name: "Knebøy", tips: "Hold ryggen rett og knærne i linje med tærne. Senk deg kontrollert til parallell eller dypere. Smith maskinen er bra for å lære bevegelsesmønsteret. Bruk skulderbreddes fotposisjon. Fokuser på å presse gjennom hælene opp." },
+      { name: "Bulgarsk utfall", tips: "Plasser bakfoten på benken og la fremfoten stå ca. 60–70 cm foran. Senk bakkneet mot gulvet. Hold overkroppen oppreist. Smith maskinen gir god stabilitet for å fokusere på teknikk. Bruk en kontrollert hastighet ned." }
+    ]
+  },
+  {
+    name: "Hip thrust",
+    variants: [
+      { name: "Hip thrust", tips: "Plasser øvre rygg mot benkens kant, og legg vekten over hoftene. Press hoftene eksplosivt opp og klem setemusklene hardt på toppen. Hold kjernen stram gjennom hele bevegelsen. Unngå å hyperextende korsryggen." }
+    ]
+  },
+  {
+    name: "Hack squat",
+    variants: [
+      { name: "Hack squat", tips: "Plasser skuldrene under puten og føttene høyere opp på platen for mer fokus på lår. Senk kontrollert ned til 90° eller dypere. Hold hælene i bakken gjennom hele bevegelsen." }
+    ]
+  }
+];
+
+function seedIfEmpty(snap) {
+  if (snap.empty) {
+    defaultApparatus.forEach(function(a) {
+      db.collection('apparatus').add(a);
+    });
+  }
+}
+
+// =====================
+// LOAD
+// =====================
+function loadAll() {
+  db.collection('apparatus').get().then(function(snap) {
+    seedIfEmpty(snap);
+  });
+
+  db.collection('apparatus').onSnapshot(function(snap) {
+    state.apparatus = snap.docs.map(function(d) { return Object.assign({ id: d.id }, d.data()); });
+    renderApparatusList();
+    renderAdminApparatusList();
+    populateAdminSelect();
+  });
+
+  db.collection('logs').orderBy('timestamp', 'desc').onSnapshot(function(snap) {
+    state.logs = snap.docs.map(function(d) { return Object.assign({ id: d.id }, d.data()); });
+    renderHistory();
+    renderStats();
+  });
+
+  db.collection('programs').onSnapshot(function(snap) {
+    state.programs = snap.docs.map(function(d) { return Object.assign({ id: d.id }, d.data()); });
+    renderProgramList();
+  });
+}
+
+loadAll();
+
+// =====================
+// NAV
+// =====================
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
+  document.querySelectorAll('.nav-btn').forEach(function(b) { b.classList.remove('active'); });
+  document.getElementById('page-' + name).classList.add('active');
+  document.getElementById('nav-' + name).classList.add('active');
+}
+
+// =====================
+// OKT TYPE
+// =====================
+function setOktType(type) {
+  state.oktType = type;
+  document.getElementById('pill-styrke').classList.toggle('active', type === 'styrke');
+  document.getElementById('pill-kondis').classList.toggle('active', type === 'kondis');
+  document.getElementById('styrke-section').style.display = type === 'styrke' ? '' : 'none';
+  document.getElementById('kondis-section').style.display = type === 'kondis' ? '' : 'none';
+}
+
+function setCondType(type) {
+  state.condType = type;
+  ['Løping','Sykling','Roing','Gåing'].forEach(function(t) {
+    var el = document.getElementById('cpill-' + t);
+    if (el) el.classList.toggle('active', t === type);
+  });
+}
+
+// =====================
+// APPARATUS
+// =====================
+function renderApparatusList(filter) {
+  filter = filter || '';
+  var list = document.getElementById('apparatus-list');
+  var filtered = state.apparatus.filter(function(a) {
+    return a.name.toLowerCase().indexOf(filter.toLowerCase()) !== -1;
+  });
+  if (!filtered.length) {
+    list.innerHTML = '<div style="color:var(--muted);font-size:14px;padding:8px">Ingen apparater funnet.</div>';
+    return;
+  }
+  list.innerHTML = filtered.map(function(a) {
+    var sel = state.selectedApparatus && state.selectedApparatus.id === a.id ? 'selected' : '';
+    var vars = (a.variants || []).map(function(v) { return v.name; }).join(' · ');
+    return '<div class="apparatus-item ' + sel + '" onclick="selectApparatus(\'' + a.id + '\')">' +
+      '<div class="apparatus-name">' + a.name + '</div>' +
+      '<div class="apparatus-variants">' + (vars || 'Ingen varianter') + '</div>' +
+      '</div>';
+  }).join('');
+}
+
+function filterApparatus(v) { renderApparatusList(v); }
+
+function selectApparatus(id) {
+  state.selectedApparatus = state.apparatus.find(function(a) { return a.id === id; });
+  state.selectedVariant = null;
+  state.sets = [];
+  renderApparatusList(document.getElementById('apparatus-search').value);
+  renderVariantList();
+  document.getElementById('variant-section').style.display = '';
+  document.getElementById('set-section').style.display = 'none';
+  document.getElementById('selected-apparatus-title').textContent = state.selectedApparatus.name + ' – Varianter';
+}
+
+function renderVariantList() {
+  var variants = (state.selectedApparatus && state.selectedApparatus.variants) || [];
+  document.getElementById('variant-list').innerHTML = variants.map(function(v, i) {
+    var sel = state.selectedVariant && state.selectedVariant.name === v.name ? 'selected' : '';
+    return '<div class="variant-item ' + sel + '" onclick="selectVariant(' + i + ')">' +
+      '<span class="variant-name">' + v.name + '</span>' +
+      (v.tips ? '<span style="font-size:18px">💡</span>' : '') +
+      '</div>';
+  }).join('');
+}
+
+function selectVariant(i) {
+  state.selectedVariant = state.selectedApparatus.variants[i];
+  state.sets = [{ reps: '', kg: '', hvile: '' }];
+  renderVariantList();
+  document.getElementById('set-section').style.display = '';
+  document.getElementById('selected-variant-title').textContent = state.selectedVariant.name;
+  renderSets();
+}
+
+// =====================
+// SETS
+// =====================
+function renderSets() {
+  document.getElementById('set-rows').innerHTML = state.sets.map(function(s, i) {
+    return '<div class="set-row">' +
+      '<div class="set-num">' + (i+1) + '</div>' +
+      '<input type="number" placeholder="Reps" value="' + s.reps + '" oninput="updateSet(' + i + ',\'reps\',this.value)">' +
+      '<input type="number" placeholder="Kg" value="' + s.kg + '" step="0.5" oninput="updateSet(' + i + ',\'kg\',this.value)">' +
+      '<input type="number" placeholder="Sek" value="' + s.hvile + '" oninput="updateSet(' + i + ',\'hvile\',this.value)">' +
+      '<div class="del-btn" onclick="removeSet(' + i + ')">✕</div>' +
+      '</div>';
+  }).join('');
+}
+
+function updateSet(i, k, v) { state.sets[i][k] = v; }
+
+function addSet() {
+  var last = state.sets[state.sets.length - 1] || {};
+  state.sets.push({ reps: last.reps || '', kg: last.kg || '', hvile: last.hvile || '' });
+  renderSets();
+}
+
+function removeSet(i) {
+  state.sets.splice(i, 1);
+  renderSets();
+}
+
+// =====================
+// LOG STYRKE
+// =====================
+function logStyrke() {
+  if (!state.selectedVariant || !state.sets.length) { showToast('Velg øvelse og legg til sett'); return; }
+  var entry = {
+    type: 'styrke',
+    bruker: 'Testbruker',
+    apparatus: state.selectedApparatus.name,
+    variant: state.selectedVariant.name,
+    sets: state.sets.map(function(s) { return { reps: Number(s.reps)||0, kg: Number(s.kg)||0, hvile: Number(s.hvile)||0 }; }),
+    timestamp: Date.now(),
+    dato: new Date().toISOString().slice(0,10)
+  };
+  db.collection('logs').add(entry).then(function() {
+    showToast('Økt logget! 💪');
+    state.sets = [{ reps:'', kg:'', hvile:'' }];
+    state.selectedVariant = null;
+    document.getElementById('set-section').style.display = 'none';
+    renderSets();
+    renderVariantList();
+  });
+}
+
+// =====================
+// LOG KONDIS
+// =====================
+function logKondis() {
+  var entry = {
+    type: 'kondis',
+    bruker: 'Testbruker',
+    kondisType: state.condType,
+    tid: Number(document.getElementById('cond-tid').value) || 0,
+    km: Number(document.getElementById('cond-km').value) || 0,
+    puls: Number(document.getElementById('cond-puls').value) || 0,
+    kcal: Number(document.getElementById('cond-kcal').value) || 0,
+    notat: document.getElementById('cond-notat').value,
+    timestamp: Date.now(),
+    dato: new Date().toISOString().slice(0,10)
+  };
+  db.collection('logs').add(entry).then(function() {
+    showToast('Kondisøkt logget! 🏃');
+    ['cond-tid','cond-km','cond-puls','cond-kcal','cond-notat'].forEach(function(id) {
+      document.getElementById(id).value = '';
+    });
+  });
+}
+
+// =====================
+// HISTORY
+// =====================
+function formatDate(d) {
+  if (!d) return '';
+  var p = d.split('-');
+  return p[2] + '.' + p[1] + '.' + p[0];
+}
+
+function condIcon(t) {
+  return { 'Løping':'🏃','Sykling':'🚴','Roing':'🚣','Gåing':'🚶' }[t] || '🏃';
+}
+
+function renderHistory() {
+  var el = document.getElementById('history-list');
+  if (!state.logs.length) {
+    el.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);padding:30px">Ingen økter logget ennå.<br>Logg din første økt!</div>';
+    return;
+  }
+  el.innerHTML = state.logs.slice(0,30).map(function(l) {
+    if (l.type === 'styrke') {
+      var vol = (l.sets || []).reduce(function(s,r) { return s + r.reps * r.kg; }, 0);
+      return '<div class="history-item">' +
+        '<div class="history-date">' + formatDate(l.dato) + ' · Styrke</div>' +
+        '<div class="history-title">🏋️ ' + l.apparatus + ' – ' + l.variant + '</div>' +
+        '<div class="history-detail">' + (l.sets||[]).length + ' sett · ' + vol + ' kg totalvolum</div>' +
+        '</div>';
+    } else {
+      return '<div class="history-item">' +
+        '<div class="history-date">' + formatDate(l.dato) + ' · Kondisjon</div>' +
+        '<div class="history-title">' + condIcon(l.kondisType) + ' ' + l.kondisType + '</div>' +
+        '<div class="history-detail">' + (l.km ? l.km + ' km · ' : '') + (l.tid ? l.tid + ' min' : '') + (l.kcal ? ' · ' + l.kcal + ' kcal' : '') + '</div>' +
+        '</div>';
+    }
+  }).join('');
+}
+
+function renderStats() {
+  var styrke = state.logs.filter(function(l) { return l.type === 'styrke'; });
+  var kondis = state.logs.filter(function(l) { return l.type === 'kondis'; });
+  var totalKm = kondis.reduce(function(s,l) { return s + (l.km||0); }, 0);
+  document.getElementById('dagbok-stats').innerHTML =
+    '<div class="stat-box"><div class="stat-val">' + state.logs.length + '</div><div class="stat-lbl">Totale økter</div></div>' +
+    '<div class="stat-box"><div class="stat-val">' + styrke.length + '</div><div class="stat-lbl">Styrkeøkter</div></div>' +
+    '<div class="stat-box"><div class="stat-val">' + kondis.length + '</div><div class="stat-lbl">Kondisøkter</div></div>' +
+    '<div class="stat-box"><div class="stat-val">' + Math.round(totalKm) + '</div><div class="stat-lbl">Totalt km</div></div>';
+}
+
+// =====================
+// TIPS
+// =====================
+function showTips() {
+  var tips = state.selectedVariant && state.selectedVariant.tips;
+  if (!tips) { showToast('Ingen tips lagt til ennå'); return; }
+  document.getElementById('tips-title').textContent = '💡 ' + state.selectedVariant.name;
+  document.getElementById('tips-body').textContent = tips;
+  document.getElementById('tips-modal').style.display = 'flex';
+}
+
+function closeTipsOverlay(e) {
+  if (e.target.classList.contains('modal-overlay')) document.getElementById('tips-modal').style.display = 'none';
+}
+
+function closeTipsBtn() { document.getElementById('tips-modal').style.display = 'none'; }
+
+// =====================
+// ADMIN
+// =====================
+function populateAdminSelect() {
+  var sel = document.getElementById('variant-apparatus-select');
+  sel.innerHTML = '<option value="">Velg apparat...</option>' +
+    state.apparatus.map(function(a) { return '<option value="' + a.id + '">' + a.name + '</option>'; }).join('');
+}
+
+function renderAdminApparatusList() {
+  var el = document.getElementById('admin-apparatus-list');
+  if (!state.apparatus.length) {
+    el.innerHTML = '<div style="color:var(--muted);font-size:14px">Ingen apparater ennå.</div>';
+    return;
+  }
+  el.innerHTML = state.apparatus.map(function(a) {
+    return '<div style="margin-bottom:14px">' +
+      '<div class="admin-item">' +
+        '<span style="font-weight:600">' + a.name + '</span>' +
+        '<button class="btn btn-danger btn-sm" onclick="deleteApparatus(\'' + a.id + '\')">Slett</button>' +
+      '</div>' +
+      (a.variants || []).map(function(v, i) {
+        return '<div class="admin-item" style="margin-left:16px;margin-top:4px">' +
+          '<div>' +
+            '<div style="font-size:14px">' + v.name + '</div>' +
+            '<div style="font-size:12px;color:var(--muted)">' + (v.tips ? '💡 Har tips' : 'Ingen tips') + '</div>' +
+          '</div>' +
+          '<button class="btn btn-danger btn-sm" onclick="deleteVariant(\'' + a.id + '\',' + i + ')">Slett</button>' +
+        '</div>';
+      }).join('') +
+    '</div>';
+  }).join('');
+}
+
+function addApparatus() {
+  var name = document.getElementById('new-apparatus-name').value.trim();
+  if (!name) { showToast('Skriv inn apparatnavn'); return; }
+  db.collection('apparatus').add({ name: name, variants: [] }).then(function() {
+    document.getElementById('new-apparatus-name').value = '';
+    showToast('Apparat lagt til');
+  });
+}
+
+function deleteApparatus(id) {
+  if (!confirm('Slette dette apparatet?')) return;
+  db.collection('apparatus').doc(id).delete().then(function() { showToast('Slettet'); });
+}
+
+function addVariant() {
+  var aparId = document.getElementById('variant-apparatus-select').value;
+  var varName = document.getElementById('new-variant-name').value.trim();
+  var tips = document.getElementById('new-variant-tips').value.trim();
+  if (!aparId || !varName) { showToast('Velg apparat og skriv inn variantnavn'); return; }
+  var a = state.apparatus.find(function(x) { return x.id === aparId; });
+  var variants = (a.variants || []).concat([{ name: varName, tips: tips }]);
+  db.collection('apparatus').doc(aparId).set(Object.assign({}, a, { variants: variants })).then(function() {
+    document.getElementById('new-variant-name').value = '';
+    document.getElementById('new-variant-tips').value = '';
+    showToast('Variant lagt til');
+  });
+}
+
+function deleteVariant(aparId, idx) {
+  var a = state.apparatus.find(function(x) { return x.id === aparId; });
+  var variants = (a.variants || []).filter(function(_, i) { return i !== idx; });
+  db.collection('apparatus').doc(aparId).set(Object.assign({}, a, { variants: variants })).then(function() {
+    showToast('Variant slettet');
+  });
+}
+
+// =====================
+// PROGRAM
+// =====================
+function showCreateProgram() {
+  document.getElementById('create-program-view').style.display = '';
+  document.getElementById('program-list').style.display = 'none';
+  document.getElementById('program-detail').style.display = 'none';
+}
+
+function showProgramList() {
+  document.getElementById('create-program-view').style.display = 'none';
+  document.getElementById('program-list').style.display = '';
+  document.getElementById('program-detail').style.display = 'none';
+}
+
+function createProgram() {
+  var name = document.getElementById('prog-name').value.trim();
+  var uker = Number(document.getElementById('prog-uker').value) || 8;
+  if (!name) { showToast('Skriv inn programnavn'); return; }
+  var weeks = [];
+  for (var w = 0; w < uker; w++) {
+    var days = [];
+    var labels = ['Man','Tir','Ons','Tor','Fre','Lør','Søn'];
+    for (var d = 0; d < 7; d++) {
+      days.push({ day: d+1, label: labels[d], exercises: [] });
+    }
+    weeks.push({ week: w+1, days: days });
+  }
+  db.collection('programs').add({ name: name, uker: uker, weeks: weeks, opprettet: Date.now() }).then(function() {
+    document.getElementById('prog-name').value = '';
+    showProgramList();
+    showToast('Program opprettet!');
+  });
+}
+
+function renderProgramList() {
+  var el = document.getElementById('program-list');
+  if (!state.programs.length) {
+    el.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);padding:30px">Ingen programmer ennå.<br>Lag ditt første program!</div>';
+    return;
+  }
+  el.innerHTML = state.programs.map(function(p) {
+    return '<div class="program-card" onclick="openProgram(\'' + p.id + '\')">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">' +
+        '<span style="font-weight:600">' + p.name + '</span>' +
+        '<span class="program-week-badge">' + p.uker + ' uker</span>' +
+      '</div>' +
+      '<div style="font-size:13px;color:var(--muted)">Trykk for å åpne</div>' +
+      '</div>';
+  }).join('');
+}
+
+function openProgram(id) {
+  state.currentProgram = state.programs.find(function(p) { return p.id === id; });
+  state.currentWeek = 1;
+  document.getElementById('program-list').style.display = 'none';
+  document.getElementById('create-program-view').style.display = 'none';
+  document.getElementById('program-detail').style.display = '';
+  document.getElementById('prog-detail-title').textContent = state.currentProgram.name;
+  renderWeekSelector();
+  renderDayList();
+}
+
+function renderWeekSelector() {
+  var p = state.currentProgram;
+  var el = document.getElementById('week-selector');
+  el.innerHTML = (p.weeks || []).map(function(w) {
+    return '<div class="day-chip ' + (w.week === state.currentWeek ? 'active-week' : '') + '" onclick="selectWeek(' + w.week + ')">Uke ' + w.week + '</div>';
+  }).join('');
+}
+
+function selectWeek(w) {
+  state.currentWeek = w;
+  renderWeekSelector();
+  renderDayList();
+}
+
+function renderDayList() {
+  var p = state.currentProgram;
+  var week = (p.weeks || []).find(function(w) { return w.week === state.currentWeek; });
+  if (!week) return;
+  var el = document.getElementById('day-list');
+  el.innerHTML = week.days.map(function(d, di) {
+    var exHtml = d.exercises.length === 0
+      ? '<div style="font-size:13px;color:var(--muted)">Hviledag / ingen øvelser</div>'
+      : d.exercises.map(function(ex, ei) {
+          return '<div class="planned-exercise">' +
+            '<div>' +
+              '<div class="px-name">' + ex.apparatus + ' – ' + ex.variant + '</div>' +
+              '<div class="px-detail">' + ex.sets + '×' + ex.reps + ' reps' + (ex.kg ? ' @ ' + ex.kg + ' kg' : '') + '</div>' +
+            '</div>' +
+            '<div style="display:flex;gap:6px;align-items:center">' +
+              (ex.done
+                ? '<div class="done-badge">✓ Utført</div>'
+                : '<div class="pending-badge" onclick="markDone(\'' + p.id + '\',' + (state.currentWeek-1) + ',' + di + ',' + ei + ')">Logg</div>') +
+              '<div class="del-btn" onclick="removeExerciseFromDay(' + di + ',' + ei + ')">✕</div>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+    return '<div class="history-item" style="margin-bottom:8px">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">' +
+        '<span style="font-weight:600">' + d.label + '</span>' +
+        '<button class="btn btn-secondary btn-sm" onclick="addExerciseToDay(' + di + ')">+ Øvelse</button>' +
+      '</div>' +
+      exHtml +
+      '</div>';
+  }).join('');
+}
+
+function addExerciseToDay(dayIdx) {
+  if (!state.apparatus.length) { showToast('Ingen apparater registrert ennå'); return; }
+  var aparNames = state.apparatus.map(function(x) { return x.name; }).join('\n');
+  var aparChoice = prompt('Velg apparat:\n' + aparNames);
+  if (!aparChoice) return;
+  var apar = state.apparatus.find(function(x) { return x.name.toLowerCase() === aparChoice.trim().toLowerCase(); });
+  if (!apar) { showToast('Apparat ikke funnet'); return; }
+  var varNames = (apar.variants || []).map(function(v) { return v.name; }).join('\n');
+  var varChoice = prompt('Velg variant:\n' + varNames);
+  if (!varChoice) return;
+  var variant = (apar.variants || []).find(function(v) { return v.name.toLowerCase() === varChoice.trim().toLowerCase(); });
+  if (!variant) { showToast('Variant ikke funnet'); return; }
+  var sets = prompt('Antall sett?', '3');
+  var reps = prompt('Antall reps?', '10');
+  var kg = prompt('Kg? (la stå blank for kroppsvekt)', '');
+  var p = state.currentProgram;
+  var weekIdx = state.currentWeek - 1;
+  p.weeks[weekIdx].days[dayIdx].exercises.push({
+    apparatus: apar.name, variant: variant.name,
+    sets: Number(sets)||3, reps: Number(reps)||10,
+    kg: kg ? Number(kg) : null, done: false
+  });
+  saveProgram(p);
+}
+
+function removeExerciseFromDay(dayIdx, exIdx) {
+  var p = state.currentProgram;
+  p.weeks[state.currentWeek-1].days[dayIdx].exercises.splice(exIdx, 1);
+  saveProgram(p);
+}
+
+function markDone(pid, weekIdx, dayIdx, exIdx) {
+  var p = state.currentProgram;
+  var ex = p.weeks[weekIdx].days[dayIdx].exercises[exIdx];
+  ex.done = true;
+  var sets = [];
+  for (var i = 0; i < ex.sets; i++) { sets.push({ reps: ex.reps, kg: ex.kg||0, hvile: 0 }); }
+  db.collection('logs').add({
+    type: 'styrke', bruker: 'Testbruker',
+    apparatus: ex.apparatus, variant: ex.variant,
+    sets: sets, timestamp: Date.now(),
+    dato: new Date().toISOString().slice(0,10),
+    fraProgram: true
+  }).then(function() { showToast('Loggført fra program! 💪'); });
+  saveProgram(p);
+}
+
+function saveProgram(p) {
+  db.collection('programs').doc(p.id).set(p).then(function() {
+    renderDayList();
+  });
+}
+
+// =====================
+// TOAST
+// =====================
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(function() { t.classList.remove('show'); }, 2500);
+}
+</script>
+</body>
+</html>
